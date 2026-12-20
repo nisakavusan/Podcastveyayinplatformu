@@ -178,5 +178,6 @@ C:\xampp\mysql\bin\mysqldump.exe -u root --routines --triggers --databases podca
 | Araç | Kullanım amacı |
 |---|---|
 | Claude (Anthropic) | SQL ve Python kodlarındaki hataların ayıklanması, Git/GitHub kullanımı ve bu README'nin hazırlanması konusunda yönlendirme ve açıklama almak için kullanıldı. |
+| Gemini (Google) | Python (Tkinter) arayüzünün geliştirilmesinde yardım almak için kullanıldı. |
 
-SQL kodları ekip üyeleri tarafından yazılmıştır. Python kodlarında yapay zekadan yardım alınmıştır.
+SQL kodları ekip üyeleri tarafından yazılmıştır. Python arayüzü Gemini desteğiyle geliştirilmiş, ekip tarafından düzenlenip test edilmiştir.
