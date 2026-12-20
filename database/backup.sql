@@ -40,7 +40,7 @@ CREATE TABLE `abonelikler` (
   KEY `fk_abone_program` (`program_id`),
   CONSTRAINT `fk_abone_dinleyici` FOREIGN KEY (`dinleyici_id`) REFERENCES `dinleyiciler` (`dinleyici_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_abone_program` FOREIGN KEY (`program_id`) REFERENCES `programlar` (`program_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -49,9 +49,81 @@ CREATE TABLE `abonelikler` (
 
 LOCK TABLES `abonelikler` WRITE;
 /*!40000 ALTER TABLE `abonelikler` DISABLE KEYS */;
-INSERT INTO `abonelikler` VALUES (1,1,1,'2026-10-01'),(2,2,1,'2026-10-02'),(3,3,1,'2026-10-03'),(4,4,2,'2026-10-04'),(5,5,3,'2026-10-05'),(6,6,4,'2026-10-06'),(7,7,5,'2026-10-07'),(8,8,6,'2026-10-08'),(9,9,8,'2026-10-09'),(10,10,10,'2026-10-10');
+INSERT INTO `abonelikler` VALUES (1,1,1,'2026-10-01'),(2,2,1,'2026-10-02'),(3,3,1,'2026-10-03'),(4,4,2,'2026-10-04'),(5,5,3,'2026-10-05'),(6,6,4,'2026-10-06'),(7,7,5,'2026-10-07'),(8,8,6,'2026-10-08'),(9,9,8,'2026-10-09'),(10,10,10,'2026-10-10'),(11,4,1,'2026-12-20');
 /*!40000 ALTER TABLE `abonelikler` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_abonelik_eklendi_ai
+AFTER INSERT ON abonelikler
+FOR EACH ROW
+BEGIN
+    UPDATE programlar
+       SET abone_sayisi = abone_sayisi + 1
+     WHERE program_id = NEW.program_id;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_abonelik_guncellendi_au
+AFTER UPDATE ON abonelikler
+FOR EACH ROW
+BEGIN
+    IF OLD.program_id <> NEW.program_id THEN
+        UPDATE programlar
+           SET abone_sayisi = GREATEST(abone_sayisi - 1, 0)
+         WHERE program_id = OLD.program_id;
+
+        UPDATE programlar
+           SET abone_sayisi = abone_sayisi + 1
+         WHERE program_id = NEW.program_id;
+    END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_abonelik_silindi_ad
+AFTER DELETE ON abonelikler
+FOR EACH ROW
+BEGIN
+    UPDATE programlar
+       SET abone_sayisi = GREATEST(abone_sayisi - 1, 0)
+     WHERE program_id = OLD.program_id;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `bolum_konuklari`
@@ -98,7 +170,7 @@ CREATE TABLE `bolumler` (
   KEY `fk_bolum_program` (`program_id`),
   KEY `idx_bolumler_yayin_tarihi` (`yayin_tarihi`),
   CONSTRAINT `fk_bolum_program` FOREIGN KEY (`program_id`) REFERENCES `programlar` (`program_id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -127,120 +199,6 @@ BEGIN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Bolum suresi 0 dakikadan buyuk olmalidir.';
     END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_bolum_eklendi_ai
-AFTER INSERT ON bolumler
-FOR EACH ROW
-BEGIN
-    INSERT INTO islem_loglari (tablo_adi, islem_turu, kayit_id, aciklama)
-    VALUES ('bolumler', 'INSERT', NEW.bolum_id, CONCAT('Yeni bolum eklendi: ', NEW.bolum_basligi));
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_bolum_sure_guncelle_bu
-BEFORE UPDATE ON bolumler
-FOR EACH ROW
-BEGIN
-    IF NEW.sure_dakika <= 0 THEN
-        SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Yeni bolum suresi 0 dakikadan buyuk olmalidir.';
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_bolum_sure_degisti_au
-AFTER UPDATE ON bolumler
-FOR EACH ROW
-BEGIN
-    IF OLD.sure_dakika <> NEW.sure_dakika THEN
-        INSERT INTO islem_loglari (tablo_adi, islem_turu, kayit_id, aciklama)
-        VALUES (
-            'bolumler',
-            'UPDATE',
-            NEW.bolum_id,
-            CONCAT('Sure degisti: ', OLD.sure_dakika, ' -> ', NEW.sure_dakika, ' dk')
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_bolum_silinmeden_arsivle_bd
-BEFORE DELETE ON bolumler
-FOR EACH ROW
-BEGIN
-    INSERT INTO bolum_arsiv (bolum_id, program_id, bolum_basligi, sure_dakika, yayin_tarihi)
-    VALUES (OLD.bolum_id, OLD.program_id, OLD.bolum_basligi, OLD.sure_dakika, OLD.yayin_tarihi);
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_bolum_silindi_ad
-AFTER DELETE ON bolumler
-FOR EACH ROW
-BEGIN
-    INSERT INTO islem_loglari (tablo_adi, islem_turu, kayit_id, aciklama)
-    VALUES ('bolumler', 'DELETE', OLD.bolum_id, CONCAT('Bolum silindi: ', OLD.bolum_basligi));
 END */;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -306,6 +264,74 @@ LOCK TABLES `dinleme_istatistikleri` WRITE;
 INSERT INTO `dinleme_istatistikleri` VALUES (1,1,1,45,1),(2,1,2,45,1),(3,1,3,30,0),(4,2,1,50,1),(5,2,2,25,0),(6,3,4,40,1),(7,4,5,55,1),(8,5,6,38,1),(9,6,7,40,0),(10,7,8,35,1);
 /*!40000 ALTER TABLE `dinleme_istatistikleri` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_dinleme_sure_kontrol_bu
+BEFORE UPDATE ON dinleme_istatistikleri
+FOR EACH ROW
+BEGIN
+    DECLARE v_bolum_sure INT;
+
+    SELECT sure_dakika
+      INTO v_bolum_sure
+      FROM bolumler
+     WHERE bolum_id = NEW.bolum_id;
+
+    IF NEW.dinlenen_dakika < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Dinlenen dakika negatif olamaz.';
+    END IF;
+
+    IF v_bolum_sure IS NOT NULL AND NEW.dinlenen_dakika > v_bolum_sure THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Dinlenen dakika bolum suresinden fazla olamaz.';
+    END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER trg_dinleme_arsivle_bd
+BEFORE DELETE ON dinleme_istatistikleri
+FOR EACH ROW
+BEGIN
+    INSERT INTO dinleme_arsivi (
+        eski_istatistik_id,
+        bolum_id,
+        dinleyici_id,
+        dinlenen_dakika,
+        tamamlandi_mi
+    )
+    VALUES (
+        OLD.istatistik_id,
+        OLD.bolum_id,
+        OLD.dinleyici_id,
+        OLD.dinlenen_dakika,
+        OLD.tamamlandi_mi
+    );
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `dinleyiciler`
@@ -384,7 +410,7 @@ CREATE TABLE `programlar` (
 
 LOCK TABLES `programlar` WRITE;
 /*!40000 ALTER TABLE `programlar` DISABLE KEYS */;
-INSERT INTO `programlar` VALUES (1,'Teknoloji Sohbetleri','Teknoloji',0,1),(2,'Sinema Masasi','Kultur',0,1),(3,'Bilim Guncel','Bilim',0,1),(4,'Girisim Hikayeleri','Is Dunyasi',0,1),(5,'Tarih Notlari','Tarih',0,1),(6,'Saglikli Yasam','Saglik',0,1),(7,'Muzik Odasi','Muzik',0,1),(8,'Oyun Dunyasi','Oyun',0,1),(9,'Ekonomi Gundemi','Ekonomi',0,1),(10,'Kitap Kulubu','Edebiyat',0,1);
+INSERT INTO `programlar` VALUES (1,'Teknoloji Sohbetleri','Teknoloji',4,1),(2,'Sinema Masasi','Kultur',1,1),(3,'Bilim Guncel','Bilim',1,1),(4,'Girisim Hikayeleri','Is Dunyasi',1,1),(5,'Tarih Notlari','Tarih',1,1),(6,'Saglikli Yasam','Saglik',1,1),(7,'Muzik Odasi','Muzik',0,1),(8,'Oyun Dunyasi','Oyun',1,1),(9,'Ekonomi Gundemi','Ekonomi',0,1),(10,'Kitap Kulubu','Edebiyat',1,1);
 /*!40000 ALTER TABLE `programlar` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -739,4 +765,4 @@ USE `podcast_platformu`;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-19 22:20:21
+-- Dump completed on 2026-12-20 15:21:09
